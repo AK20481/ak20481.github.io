@@ -5,6 +5,7 @@ website (do not go beyond the specification, do not think about edge cases)(just
 	for 0px (documented below), measure the actual drawn glyph pixels in JS rather than css text box
 	the strips are clickable as links, and links open in new tab
 	links (lowercase exactly as written, no underline)
+		github (24292E) https://github.com/AK20481
 		youtube (FF0033) https://www.youtube.com/@rank201altaccount7
 		spotify (1DB954) https://open.spotify.com/user/ltxfg6y4hz777jtcyntoc1npg?si=20adede348ab451b
 		pixiv (0096FA) https://www.pixiv.net/en/users/70595637
