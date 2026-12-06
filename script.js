@@ -3,6 +3,7 @@ const LINKS = [
     word: "github",
     bg: "24292E",
     url: "https://github.com/AK20481",
+  },
   {
     word: "youtube",
     bg: "FF0033",
