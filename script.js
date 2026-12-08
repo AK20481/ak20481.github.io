@@ -1,48 +1,48 @@
 const LINKS = [
   {
     word: "github",
-    bg: "24292E",
+    bg: "101411",
+    color: "0FBF3E",
     url: "https://github.com/AK20481",
   },
   {
     word: "youtube",
     bg: "FF0033",
+    color: "FFFFFF",
     url: "https://www.youtube.com/@rank201altaccount7",
   },
   {
     word: "spotify",
-    bg: "1DB954",
+    bg: "1ED760",
+    color: "121212",
     url:
       "https://open.spotify.com/user/ltxfg6y4hz777jtcyntoc1npg?si=20adede348ab451b",
   },
   {
     word: "pixiv",
-    bg: "0096FA",
+    bg: "FFFFFF",
+    color: "0096FA",
     url: "https://www.pixiv.net/en/users/70595637",
   },
   {
     word: "soundcloud",
     bg: "FF5500",
+    color: "FAFAFA",
     url: "https://soundcloud.com/user-756685775",
   },
   {
     word: "imdb",
-    bg: "F5C518",
+    bg: "f5c518",
+    color: "161616",
     url: "https://www.imdb.com/user/ur182244939/watchlist/?view=grid",
   },
   {
     word: "spacehey",
     bg: "1D4ED8",
+    color: "FFFFFF",
     url: "https://spacehey.com/profile?id=4232720",
   },
 ];
-
-function invertHex(hex) {
-  const r = 255 - parseInt(hex.slice(0, 2), 16);
-  const g = 255 - parseInt(hex.slice(2, 4), 16);
-  const b = 255 - parseInt(hex.slice(4, 6), 16);
-  return `rgb(${r}, ${g}, ${b})`;
-}
 
 const container = document.getElementById("container");
 const items = LINKS.map((entry) => {
@@ -52,7 +52,7 @@ const items = LINKS.map((entry) => {
   strip.target = "_blank";
   strip.rel = "noopener noreferrer";
   strip.style.backgroundColor = `#${entry.bg}`;
-  strip.style.color = invertHex(entry.bg);
+  strip.style.color = `#${entry.color}`;
 
   const wordEl = document.createElement("span");
   wordEl.className = "word";
@@ -190,6 +190,7 @@ function layout() {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const count = items.length;
+  const stripH = H / count;
   const fontFamily = getComputedStyle(document.body).fontFamily;
 
   const refSize = 100;
@@ -205,61 +206,27 @@ function layout() {
   }
 
   const mathFontSize = refSize * (W / longestRefWidth);
-  const mathTallestH = getTallestHeight(mathFontSize, fontFamily);
 
-  let finalFontSize;
-  const isTaller = mathTallestH * count > H;
-
-  if (isTaller) {
-    let lo = 1;
-    let hi = mathFontSize;
-    for (let i = 0; i < 20; i++) {
-      const mid = (lo + hi) / 2;
-      if (getTallestHeight(mid, fontFamily) * count <= H) {
-        lo = mid;
-      } else {
-        hi = mid;
-      }
+  let lo = 0.5;
+  let hi = mathFontSize * 2;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    const fitsWidth =
+      measureWordPixels(longestWord, mid, fontFamily).drawnW <= W;
+    const fitsHeight = getTallestHeight(mid, fontFamily) * count <= H;
+    if (fitsWidth && fitsHeight) {
+      lo = mid;
+    } else {
+      hi = mid;
     }
-    finalFontSize = lo;
-  } else {
-    let lo = mathFontSize * 0.5;
-    let hi = mathFontSize * 2;
-    for (let i = 0; i < 20; i++) {
-      const mid = (lo + hi) / 2;
-      if (measureWordPixels(longestWord, mid, fontFamily).drawnW <= W) {
-        lo = mid;
-      } else {
-        hi = mid;
-      }
-    }
-    finalFontSize = lo;
   }
+  const finalFontSize = lo;
 
-  const measurements = items.map((item) =>
-    measureWordPixels(item.word, finalFontSize, fontFamily)
-  );
-  let tallestH = 0;
-  for (const m of measurements) {
-    if (m.drawnH > tallestH) tallestH = m.drawnH;
-  }
-
-  const stripH = isTaller ? H / count : tallestH;
   const baselineOffsetY = getDomBaselineOffset(finalFontSize, fontFamily);
 
-  container.style.justifyContent = isTaller ? "stretch" : "space-evenly";
-
   for (let i = 0; i < count; i++) {
-    const { strip, wordEl } = items[i];
-    const m = measurements[i];
-
-    if (isTaller) {
-      strip.style.flex = "1";
-      strip.style.height = "";
-    } else {
-      strip.style.flex = "none";
-      strip.style.height = `${stripH}px`;
-    }
+    const { word, wordEl } = items[i];
+    const m = measureWordPixels(word, finalFontSize, fontFamily);
 
     const drawnLeft = (W - m.drawnW) / 2;
     const drawnTop = (stripH - m.drawnH) / 2;
